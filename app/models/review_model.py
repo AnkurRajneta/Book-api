@@ -1,0 +1,14 @@
+from sqlalchemy import Column, Integer, String, ForeignKey, Boolean
+from sqlalchemy.orm import relationship
+from app.config.database import Base
+from app.enums.enums import TableName
+
+
+class ReviewModel(Base):
+    __tablename__ =TableName.REVIEW
+
+    id = Column(Integer, primary_key=True)
+    comment = Column(String, nullable= False)
+
+   
+
