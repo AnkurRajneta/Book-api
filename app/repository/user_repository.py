@@ -1,66 +1,74 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from app.models.review_model import ReviewModel
 from app.models.user_model import UserModel
 from app.schema.user_schema import *
-from app.schema.review_schema import *
 from app.schema.books_schema import AddBooks, GetBooks, UpdateBooks
 from fastapi import HTTPException
 from app.enums.enums import UserRoleEnum as Enum
-from app.enums.enums import Different as differ
-from app.repository.books_repository import BooksRepository
-from app.repository.review_repository import ReviewRepository
+from sqlalchemy.orm import selectinload
+
 
 
 class UserRepository:
     def __init__(self,db:AsyncSession):
         self.db = db
-        self.repo = BooksRepository(db)
-        self.review = ReviewRepository(db)
+
 
 
     async def create_user_repository(self, payload:UserCreateSchema):
-        user = UserModel(username = payload.username,
-                         email = payload.email,
-                         password = payload.password,
-                         role = payload.role)
-        
-        self.db.add(user)
-        await self.db.commit()
-        await self.db.refresh(user)
-        return user
+        try:
+            user = UserModel(username = payload.username,
+                            email = payload.email,
+                            password = payload.password,
+                            role = payload.role)
+            
+            
+            
+            self.db.add(user)
+            await self.db.commit()
+            await self.db.refresh(user)
+            return user
+        except Exception as e:
+            raise HTTPException(f"error:{e}")
     
     async def get_all_users_repository(self):
-        stmt = select(UserModel)
+        stmt = select(UserModel).options(selectinload(UserModel.reviews).selectinload(ReviewModel.book))
         result = await self.db.execute(stmt)
         return result.scalars().all()
     
-    async def identifying_member_repository(self, role:str, action:str,payload:AddBooks, update_payload:UpdateBooks,id:int, create_review:ReviewSchema, update_review:UpdateSchema):
-        stmt = select(UserModel)
-        if role == (Enum.ADMIN.value in stmt):
-            if action == differ.ADD:
-                return await self.repo.adding_book_repository(payload)
-            
-            if action == differ.UPDATE:
-                return await self.repo.update_book_repository(update_payload,id)
-            
-            if action == differ.DELETE:
-                return await self.repo.delete_book_repository(id)
-            
-            if action == differ.GET:
-                return await self.repo.get_all_books()
-        
-        elif role == Enum.USER.value in stmt:
-            if action == differ.ADD:
-                return await self.review.create_reviews_repository(create_review)
-            
-            if action == differ.UPDATE:
-                return await self.review.update_review_repository(id, update_review)
-            
-            if action == differ.DELETE:
-                return await self.review.delete_review_repository(id)
+    async def get_user_by_id_repository(self, id:int):
+        stmt = select(UserModel).where(UserModel.id == id).options(selectinload(UserModel.reviews).selectinload(ReviewModel.book))
+        result = await self.db.execute(stmt)
+        return result.scalars().first()
+    
+    async def update_user_by_id_repository(self, id:int, payload:UserUpdateSchema):
+        stmt = select(UserModel).where(UserModel.id == id)
+        result = await self.db.execute(stmt)
+        updated_result = result.scalars().first()
 
+        if not updated_result:
+            raise HTTPException(status_code=404, detail="User Not Found")
+        
+        updated_result.username = payload.username
+        updated_result.email = payload.email
+        updated_result.password = payload.password
+        updated_result.role = payload.role
 
+        await self.db.commit()
+        await self.db.refresh(updated_result)
+        return updated_result
+    
+    async def delete_user_by_id_repository(self, id: int):
+        stmt = select(UserModel).where(UserModel.id == id)
+        result = await self.db.execute(stmt)
+        deleted_item = result.scalars().first()
+
+        if not deleted_item:
+            raise HTTPException(status_code=404, detail="User not found")
         
-        
-        
+        await self.db.delete(deleted_item)
+        await self.db.commit()
+        return {"message": "Deleted successfully"}
+     
         

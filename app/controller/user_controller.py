@@ -2,7 +2,7 @@ from app.services.user_services import UserService
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.schema.user_schema import *
 from app.schema.books_schema import *
-from app.schema.review_schema import *
+# from app.schema.review_schema import *
 from app.config.database import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
@@ -15,8 +15,24 @@ async def create_user_controller(payload:UserCreateSchema, db:AsyncSession = Dep
     service = UserService(db)
     return await service.create_user_service(payload)
 
-
-@router.post("/{role}")
-async def identifier_user_controller(role:str,action:str,payload:AddBooks, update_payload:UpdateBooks,id:int, create_review:ReviewSchema, update_review:UpdateSchema, db: AsyncSession = Depends(get_db)):
+@router.get("",response_model=List[UserOutputSchema])
+async def get_all_user_controller(db:AsyncSession = Depends(get_db)):
     service = UserService(db)
-    return await service.identifying_member_service(role,action, payload,update_payload,create_review, update_review,id)
+    return await service.get_all_user_service()
+
+@router.get("/{id}", response_model=UserOutputSchema)
+async def get_user_by_id_controller(id:int, db:AsyncSession = Depends(get_db)):
+    service = UserService(db)
+    return await service.get_user_by_id_service(id)
+
+@router.put("/update/{id}")
+async def update_user_by_id_controller(id:int, payload:UserUpdateSchema, db:AsyncSession = Depends(get_db)):
+    service = UserService(db)
+    return await service.update_user_by_id_service(id, payload)
+
+@router.delete("/delete/{id}")
+async def delete_user_by_id_controller(id:int, db:AsyncSession = Depends(get_db)):
+    service = UserService(db)
+    return await service.delete_user_by_id_service(id)
+
+

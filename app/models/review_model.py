@@ -9,6 +9,13 @@ class ReviewModel(Base):
 
     id = Column(Integer, primary_key=True)
     comment = Column(String, nullable= False)
+    book_id = Column(Integer, ForeignKey("books.id"))
+    user_id = Column(Integer, ForeignKey("user.id") )
+
+
+    book = relationship("BookModel", back_populates="reviews")
+    user = relationship("UserModel", back_populates="reviews")
+
 
    
 

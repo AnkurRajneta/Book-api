@@ -2,9 +2,8 @@ import asyncio
 from logging.config import fileConfig
 from sqlalchemy.ext.asyncio import create_async_engine
 from alembic import context
-from app.models.book_model import Base
-from app.models.user_model import Base
-from app.models.review_model import Base  # Replace with actual import
+from app.config.database import Base
+from app.models import *
 
 config = context.config
 if config.config_file_name is not None:

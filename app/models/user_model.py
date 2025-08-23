@@ -10,4 +10,6 @@ class UserModel(Base):
     email = Column(String, nullable= False)
     password = Column(String, nullable= False)
     role = Column(Enum(UserRoleEnum),nullable=False)
+
+    reviews = relationship("ReviewModel",back_populates="user")
     

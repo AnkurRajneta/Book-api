@@ -1,8 +1,9 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import List, Optional
+from .review_schema import GetSchema
 
 class AddBooks(BaseModel):
-    id:int
+    
     title:str
     author:str
     genre:str
@@ -13,7 +14,7 @@ class AddBooks(BaseModel):
         from_attributes = True
 
 class UpdateBooks(BaseModel):
-    id: int
+    
     title:Optional[str]
     author:Optional[str]
     genre:Optional[str]
@@ -27,9 +28,19 @@ class GetBooks(BaseModel):
     genre:str
     published_year:int
     available:bool
+    reviews: Optional[List[GetSchema]] = None
 
     class Config:
         from_attributes = True
+
+class GetCombinedBook(BaseModel):
+    id:int
+    title:str
+    author:str
+    genre:str
+    published_year:int
+    available:bool
+
 
 
 

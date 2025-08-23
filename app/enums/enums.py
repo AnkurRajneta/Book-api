@@ -1,8 +1,8 @@
 from enum import Enum
 class TableName:
-    BOOK = "book"
-    REVIEW = "review"
-    USER = "USER"
+    BOOK = "books"
+    REVIEW = "reviews"
+    USER = "user"
 
 class UserRoleEnum(str, Enum):
     ADMIN = "Admin"
