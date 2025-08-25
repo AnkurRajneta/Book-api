@@ -1,5 +1,6 @@
+from operator import or_
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import select,func
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -11,6 +12,24 @@ from app.schema.books_schema import *  # noqa: F403
 class BooksRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
+
+
+    async def get_book_by_search(self,payload:BookSearch):
+        stmt = select(BookModel).options(selectinload(BookModel.reviews).selectinload(ReviewModel.user))
+        if payload.search:
+            search_term = f"%{payload.search.lower()}%"
+
+            stmt = stmt.where(
+                or_(
+                    func.lower(BookModel.title).like(search_term),
+                    func.lower(BookModel.author).like(search_term)
+                    
+                )
+            )
+
+            result = await self.db.execute(stmt)
+            value = result.scalars().first()
+            return value
 
     async def adding_book_repository(self, payload: AddBooks):
         new_book = BookModel(
@@ -52,8 +71,8 @@ class BooksRepository:
         result = await self.db.execute(stmt)
         return result.unique().scalars().first()
 
-    async def get_all_books_repository(self):
-        stmt = select(BookModel).options(selectinload(BookModel.reviews).selectinload(ReviewModel.user))
+    async def get_all_books_repository(self,skip:int=1, limit:int = 2):
+        stmt = select(BookModel).offset(skip).limit(limit).options(selectinload(BookModel.reviews).selectinload(ReviewModel.user))
         result = await self.db.execute(stmt)
         return result.unique().scalars().all()
 

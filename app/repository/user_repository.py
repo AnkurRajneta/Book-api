@@ -32,6 +32,12 @@ class UserRepository:
         except Exception as e:
             raise HTTPException(f"error:{e}")
     
+
+    async def get_user_by_username_repository(self,username:str):
+        user = select(UserModel).where(UserModel.username ==username).options(selectinload(UserModel.reviews).selectinload(ReviewModel.book))
+        result = await self.db.execute(user)
+        return result.scalars().first()
+
     async def get_all_users_repository(self):
         stmt = select(UserModel).options(selectinload(UserModel.reviews).selectinload(ReviewModel.book))
         result = await self.db.execute(stmt)

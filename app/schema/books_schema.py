@@ -20,6 +20,9 @@ class UpdateBooks(BaseModel):
     genre:Optional[str]
     published_year:Optional[int]
     available:Optional[bool]
+    
+    class Config: 
+        from_attributes = True
 
 class GetBooks(BaseModel):
     id:int
@@ -41,7 +44,13 @@ class GetCombinedBook(BaseModel):
     published_year:int
     available:bool
 
+    class Config:
+        from_attributes = True
 
+class BookSearch(BaseModel):
+    search: Optional[str] = None
+    class Config:
+        from_attributes = True
 
 
     
